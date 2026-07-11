@@ -92,6 +92,7 @@ With the stack running (`docker compose up --build`), open http://localhost:3000
 ## Deployment sketch (light)
 
 
+
 This is intentionally a sketch, not production hardening. For an MVP at this scale, the
 simplest path on AWS looks like:
 
