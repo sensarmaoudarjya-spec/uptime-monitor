@@ -91,6 +91,65 @@ With the stack running (`docker compose up --build`), open http://localhost:3000
 
 ## Deployment sketch (light)
 
+<svg width="100%" viewBox="0 0 680 580" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>Deployment architecture sketch</title>
+  <desc>A browser sends HTTPS requests into an AWS VPC. An Application Load Balancer sits in the public subnet and terminates TLS. It routes directly to two ECS Fargate services, frontend and backend, which run in the private subnet along with an RDS Postgres database that the backend connects to. Container images live in ECR, configuration lives in SSM Parameter Store, and GitHub Actions plus Terraform handle deployment.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .lbl-title  { font: 600 14px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .lbl-sub    { font: 400 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .lbl-zone   { font: 600 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .lbl-legend { font: 400 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #57606a; }
+      .arrow      { stroke: #57606a; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="580" fill="#ffffff"/>
+
+  <rect x="260" y="20" width="160" height="56" rx="8" fill="#f6f8fa" stroke="#8b949e"/>
+  <text class="lbl-title" x="340" y="40" text-anchor="middle" dominant-baseline="central" fill="#24292f">Browser</text>
+  <text class="lbl-sub" x="340" y="58" text-anchor="middle" dominant-baseline="central" fill="#57606a">HTTPS request</text>
+
+  <line x1="340" y1="76" x2="340" y2="190" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="50" y="100" width="580" height="402" rx="20" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="5 5"/>
+  <text class="lbl-zone" x="70" y="126" fill="#24292f">AWS VPC</text>
+
+  <rect x="70" y="150" width="540" height="118" rx="12" fill="#eaf3ff" stroke="#54aeff" stroke-dasharray="4 4"/>
+  <text class="lbl-zone" x="90" y="172" fill="#0349b4">Public subnet</text>
+
+  <rect x="230" y="192" width="220" height="56" rx="8" fill="#dbedff" stroke="#54aeff"/>
+  <text class="lbl-title" x="340" y="212" text-anchor="middle" dominant-baseline="central" fill="#0349b4">Load balancer (ALB)</text>
+  <text class="lbl-sub" x="340" y="230" text-anchor="middle" dominant-baseline="central" fill="#0349b4">TLS termination</text>
+
+  <path d="M340,248 L340,320 L200,320 L200,330" class="arrow" marker-end="url(#arrow)"/>
+  <path d="M340,248 L340,320 L480,320 L480,330" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="70" y="288" width="540" height="194" rx="12" fill="#eafaf1" stroke="#4ac26b" stroke-dasharray="4 4"/>
+  <text class="lbl-zone" x="90" y="310" fill="#095d2e">Private subnet</text>
+
+  <rect x="90" y="330" width="220" height="56" rx="8" fill="#d9f4e7" stroke="#4ac26b"/>
+  <text class="lbl-title" x="200" y="350" text-anchor="middle" dominant-baseline="central" fill="#095d2e">Frontend service</text>
+  <text class="lbl-sub" x="200" y="368" text-anchor="middle" dominant-baseline="central" fill="#0a6b35">ECS Fargate, port 80</text>
+
+  <rect x="370" y="330" width="220" height="56" rx="8" fill="#d9f4e7" stroke="#4ac26b"/>
+  <text class="lbl-title" x="480" y="350" text-anchor="middle" dominant-baseline="central" fill="#095d2e">Backend service</text>
+  <text class="lbl-sub" x="480" y="368" text-anchor="middle" dominant-baseline="central" fill="#0a6b35">ECS Fargate, port 4000</text>
+
+  <line x1="480" y1="386" x2="480" y2="404" class="arrow" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="406" width="220" height="56" rx="8" fill="#eee5ff" stroke="#a475f9"/>
+  <text class="lbl-title" x="480" y="426" text-anchor="middle" dominant-baseline="central" fill="#4b2b91">RDS Postgres</text>
+  <text class="lbl-sub" x="480" y="444" text-anchor="middle" dominant-baseline="central" fill="#5b3aa3">Checks &amp; URL data</text>
+
+  <text class="lbl-legend" x="340" y="532" text-anchor="middle">Images: ECR &#183; Config: SSM Parameter Store</text>
+  <text class="lbl-legend" x="340" y="550" text-anchor="middle">CI/CD: GitHub Actions &#8594; ECR &#8594; terraform apply</text>
+</svg>
+
 This is intentionally a sketch, not production hardening. For an MVP at this scale, the
 simplest path on AWS looks like:
 
